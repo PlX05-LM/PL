@@ -208,7 +208,7 @@ export default function FamilyInvitePanel({ ceremony, onChange }: { ceremony: Ce
   if (!active) {
     return (
       <section className="rounded-lg border border-line bg-panel p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Lien famille</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lien famille</h2>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           Envoyez à la famille un lien personnel : elle remplit depuis son téléphone, à son rythme, ce qu'elle
           souhaite. Ses réponses arrivent ici. Contenu chiffré, effacé automatiquement à l'expiration.
@@ -289,7 +289,7 @@ export default function FamilyInvitePanel({ ceremony, onChange }: { ceremony: Ce
   return (
     <section className="rounded-lg border border-gold-dim/50 bg-panel p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Lien famille</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lien famille</h2>
         <span className="text-xs text-muted">jusqu'au {formatDay(active.expiresAt)}</span>
       </div>
 
@@ -360,7 +360,7 @@ export default function FamilyInvitePanel({ ceremony, onChange }: { ceremony: Ce
       {notice && <p className="mt-2 text-xs text-gold">{notice}</p>}
       {documents.length > 0 && (
         <div className="mt-3">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Documents reçus</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Documents reçus</p>
           <ul className="space-y-1">
             {documents.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-2 text-xs">

@@ -149,10 +149,10 @@ export default function Biography() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-8 py-8 pb-24">
+    <div className="mx-auto max-w-3xl px-5 py-8 pb-24 md:px-10">
       <BackButton fallback={`/ceremonies/${ceremony.id}`} className="mb-6" />
 
-      <h2 className="font-display text-3xl text-fg">Biographie</h2>
+      <h2 className="font-display text-4xl text-fg">Biographie</h2>
       <p className="mt-1 text-sm text-muted">
         Ne vous limitez pas à l'état civil : les questions ci-dessous sont pensées comme un guide
         d'entretien avec la famille pour {ceremony.deceasedName || 'le défunt'} — au-delà des

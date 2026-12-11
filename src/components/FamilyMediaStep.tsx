@@ -150,7 +150,7 @@ export default function FamilyMediaStep({ endpoint, linkId, linkKey, by, media, 
 
       {(media.length > 0 || texts.length > 0) && (
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Déjà partagé ({media.length + texts.length})</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Déjà partagé ({media.length + texts.length})</p>
           <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
             {texts.map((t) => (
               <li key={t.id} className="flex items-center gap-3 px-3 py-2.5">

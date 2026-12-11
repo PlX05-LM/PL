@@ -4,6 +4,7 @@ import { setServiceLicence } from '../lib/serviceAuth'
 import { exportFullBackup } from '../lib/backup'
 import { contactEmail } from '../legal/editor'
 import LegalLinks from './LegalLinks'
+import { Wordmark } from './AppShell'
 import {
   activateLicense,
   createAccount,
@@ -20,7 +21,7 @@ type Stage = 'loading' | 'activation' | 'expired' | 'create-account' | 'login' |
 const formatDay = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 const inputClass =
-  'w-full rounded-md border border-line bg-panel-2 px-2 py-1.5 text-sm text-fg outline-none focus:border-gold-dim'
+  'min-h-12 w-full rounded-lg border border-line bg-panel-2 px-3 text-base text-fg outline-none focus:border-gold-dim'
 
 export default function AccessGate({ children }: { children: ReactNode }) {
   const [stage, setStage] = useState<Stage>('loading')
@@ -137,9 +138,11 @@ export default function AccessGate({ children }: { children: ReactNode }) {
   if (stage === 'unlocked') return <>{children}</>
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink p-6">
-      <div className="w-full max-w-sm rounded-lg border border-line bg-panel p-6">
-        <h1 className="mb-1 font-display text-xl tracking-wide text-gold">Céréo</h1>
+    <div className="flex min-h-dvh items-center justify-center p-5">
+      <div className="page-enter w-full max-w-md rounded-2xl border border-line bg-panel/95 p-7 shadow-lg sm:p-9">
+        <h1 className="mb-6">
+          <Wordmark size="lg" />
+        </h1>
 
         {(stage === 'activation' || stage === 'expired') && (
           <>
@@ -173,13 +176,13 @@ export default function AccessGate({ children }: { children: ReactNode }) {
               onChange={(e) => setKeyInput(e.target.value)}
               rows={3}
               placeholder="CEREO-…"
-              className="w-full resize-none rounded-md border border-line bg-panel-2 px-2 py-1.5 font-mono text-xs text-fg outline-none focus:border-gold-dim"
+              className="w-full resize-none rounded-lg border border-line bg-panel-2 px-3 py-2.5 font-mono text-xs text-fg outline-none focus:border-gold-dim"
             />
             {activationError && <p className="mt-2 text-xs text-danger">{activationError}</p>}
             <button
               onClick={handleActivate}
               disabled={activating || !keyInput.trim()}
-              className="mt-4 w-full rounded-md bg-gold px-4 py-2 text-sm font-medium text-ink hover:bg-gold-dim disabled:opacity-50"
+              className="mt-4 min-h-12 w-full rounded-lg bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-dim disabled:opacity-50"
             >
               {activating ? 'Vérification…' : 'Activer'}
             </button>
@@ -226,7 +229,7 @@ export default function AccessGate({ children }: { children: ReactNode }) {
             {createError && <p className="mt-2 text-xs text-danger">{createError}</p>}
             <button
               onClick={handleCreateAccount}
-              className="mt-4 w-full rounded-md bg-gold px-4 py-2 text-sm font-medium text-ink hover:bg-gold-dim"
+              className="mt-4 min-h-12 w-full rounded-lg bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-dim"
             >
               Créer mon compte
             </button>
@@ -255,7 +258,7 @@ export default function AccessGate({ children }: { children: ReactNode }) {
             {loginError && <p className="mt-2 text-xs text-danger">{loginError}</p>}
             <button
               onClick={handleLogin}
-              className="mt-4 w-full rounded-md bg-gold px-4 py-2 text-sm font-medium text-ink hover:bg-gold-dim"
+              className="mt-4 min-h-12 w-full rounded-lg bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-dim"
             >
               Se connecter
             </button>

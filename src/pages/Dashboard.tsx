@@ -94,11 +94,11 @@ export default function Dashboard({ module }: { module?: DashboardModule }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
+    <div className="mx-auto max-w-5xl px-5 py-8 md:px-10 md:py-12">
       <div className="mb-8 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="font-display text-3xl text-fg">{config?.title ?? 'Tous les dossiers'}</h2>
+            <h2 className="font-display text-4xl text-fg">{config?.title ?? 'Tous les dossiers'}</h2>
             {ceremonies.length > 0 && (
               <span className="animate-fade-in-up rounded-full border border-line bg-panel px-2.5 py-0.5 text-xs text-muted">
                 {ceremonies.length}
