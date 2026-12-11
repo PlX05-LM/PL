@@ -62,10 +62,10 @@ export default function MusicLibrary() {
   }, [])
 
   return (
-    <div className="mx-auto max-w-4xl px-8 py-10">
+    <div className="mx-auto max-w-4xl px-5 py-8 md:px-10 md:py-12">
       <BackButton fallback="/" className="mb-6" />
       <div className="mb-8">
-        <h2 className="font-display text-3xl text-fg">Musique libre de droit</h2>
+        <h2 className="font-display text-4xl text-fg">Musique libre de droit</h2>
         <p className="mt-1 text-sm text-muted">
           Les musiques que vous importez pour une cérémonie se gèrent désormais directement
           depuis cette cérémonie, dans l'éditeur — elles ne sont plus mélangées avec celles des

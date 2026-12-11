@@ -57,23 +57,27 @@ function ModuleCard({ step, to, icon, title, description, status, featured }: Mo
   return (
     <Link
       to={to}
-      className={`group flex min-h-60 flex-col gap-4 rounded-xl border border-t-4 border-t-gold p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 ${
-        featured ? 'border-gold-dim/50 bg-panel-2' : 'border-line bg-panel hover:border-gold-dim'
+      className={`card-lift group relative flex min-h-60 flex-col gap-4 overflow-hidden rounded-xl border p-6 ${
+        featured ? 'border-gold-dim/60 bg-panel-2' : 'border-line bg-panel hover:border-line-strong'
       }`}
     >
+      <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" aria-hidden="true" />
       <div className="flex items-center justify-between">
         <span
-          className={`flex h-10 w-10 items-center justify-center rounded-full text-base font-semibold ${
-            featured ? 'bg-gold text-ink' : 'bg-ink text-gold'
+          className={`flex h-10 w-10 items-center justify-center rounded-full border font-display text-xl ${
+            featured ? 'border-gold bg-gold text-ink' : 'border-gold-dim/60 text-gold'
           }`}
         >
           {step}
         </span>
         <Icon name={icon} className="h-7 w-7 text-gold-dim transition-transform duration-200 group-hover:scale-110" />
       </div>
-      <h2 className="font-display text-2xl leading-tight text-fg">{title}</h2>
+      <h2 className="font-display text-3xl leading-tight text-fg">{title}</h2>
       <p className="text-sm leading-relaxed text-muted">{description}</p>
-      <span className="mt-auto text-sm font-medium text-gold">{status}</span>
+      <span className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4 text-sm text-gold">
+        {status}
+        <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+      </span>
     </Link>
   )
 }
@@ -110,11 +114,11 @@ export default function Home() {
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
+    <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm capitalize text-muted">{today}</p>
-          <h1 className="mt-1 font-display text-4xl text-fg">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{today}</p>
+          <h1 className="mt-2 font-display text-5xl text-fg">
             Bonjour{session ? `, ${session.username}` : ''}
           </h1>
           <p className="mt-1 text-sm text-muted">Choisissez une étape, ou reprenez un dossier en cours.</p>
@@ -122,7 +126,7 @@ export default function Home() {
         <button
           onClick={handleCreate}
           disabled={creating}
-          className="min-h-12 rounded-lg bg-gold px-5 text-sm font-semibold text-ink transition-all hover:bg-gold-dim hover:shadow-lg hover:shadow-gold/20 active:scale-95 disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-gold px-6 text-sm font-semibold text-ink shadow-[0_8px_24px_-12px_rgb(201_165_94/0.6)] hover:bg-gold-dim disabled:opacity-60"
         >
           + Nouveau dossier
         </button>
@@ -174,7 +178,7 @@ export default function Home() {
 
       <section className="mt-8 overflow-hidden rounded-xl border border-line bg-panel">
         <div className="flex items-center justify-between px-6 py-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Dossiers en cours</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Dossiers en cours</h2>
           <Link to="/dossiers" className="text-sm font-medium text-gold hover:text-fg">
             Tous les dossiers
           </Link>
@@ -202,7 +206,7 @@ export default function Home() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Prochainement dans Céréo</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Prochainement dans Céréo</h2>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {comingSoon.map((f) => (
             <ComingSoonCard key={f.title} {...f} />

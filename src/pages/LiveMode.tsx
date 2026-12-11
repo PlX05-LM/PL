@@ -1067,14 +1067,14 @@ export default function LiveMode() {
       label: 'Photo fixe',
       icon: 'pin',
       onAir: photoMode === 'fixe' && !blackout,
-      dotClass: 'bg-sky-400',
+      dotClass: 'bg-steel',
     },
     {
       key: 'video',
       label: 'Vidéo',
       icon: 'video',
       onAir: photoMode === 'video' && !blackout,
-      dotClass: 'bg-sky-400',
+      dotClass: 'bg-steel',
     },
   ]
   const onScreenLabel = blackout
@@ -1651,7 +1651,7 @@ export default function LiveMode() {
                 <div className="mb-2 flex items-center justify-between">
                   <h2 className="text-xs uppercase tracking-wide text-muted">Photo fixe</h2>
                   {photoMode === 'fixe' && (
-                    <span className="rounded-full border border-sky-400 px-2 py-0.5 text-[10px] text-sky-400">
+                    <span className="rounded-full border border-steel px-2 py-0.5 text-[10px] text-steel">
                       À l'écran
                     </span>
                   )}
@@ -1665,7 +1665,7 @@ export default function LiveMode() {
                   <>
                     <div
                       className={`mb-2 aspect-video overflow-hidden rounded-md border bg-black ${
-                        photoMode === 'fixe' ? 'border-sky-400' : 'border-line'
+                        photoMode === 'fixe' ? 'border-steel' : 'border-line'
                       }`}
                     >
                       {fixedPhoto ? (
@@ -1683,7 +1683,7 @@ export default function LiveMode() {
                         {currentSegment.fixedPhotoId === fixedPhoto?.id ? 'sélectionnée' : (
                           <button
                             onClick={() => currentSegment.fixedPhotoId && pickFixedPhotoByHand(currentSegment.fixedPhotoId)}
-                            className="text-sky-400 underline"
+                            className="text-steel underline"
                           >
                             la reprendre
                           </button>
@@ -1706,7 +1706,7 @@ export default function LiveMode() {
                                 : 'Choisir comme photo fixe (sans l’afficher)'
                             }
                             className={`aspect-square overflow-hidden rounded border-2 ${
-                              isCurrent ? 'border-sky-400' : 'border-transparent hover:border-line'
+                              isCurrent ? 'border-steel' : 'border-transparent hover:border-line'
                             }`}
                           >
                             <PhotoPreview blob={p.blob} cover />
@@ -1736,7 +1736,7 @@ export default function LiveMode() {
                       className={`flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
                         photoMode === 'fixe'
                           ? 'border-line text-muted hover:text-fg'
-                          : 'border-sky-400 text-sky-400 hover:bg-panel-2'
+                          : 'border-steel text-steel hover:bg-panel-2'
                       }`}
                     >
                       <Icon name="pin" className="h-3.5 w-3.5" />
@@ -1756,7 +1756,7 @@ export default function LiveMode() {
                 <div className="mb-2 flex items-center justify-between">
                   <h2 className="text-xs uppercase tracking-wide text-muted">Vidéo</h2>
                   {photoMode === 'video' && (
-                    <span className="rounded-full border border-sky-400 px-2 py-0.5 text-[10px] text-sky-400">
+                    <span className="rounded-full border border-steel px-2 py-0.5 text-[10px] text-steel">
                       À l'écran
                     </span>
                   )}
@@ -1843,7 +1843,7 @@ export default function LiveMode() {
                       <button
                         onClick={byHand(toggleVideoPlaying)}
                         disabled={!activeVideo}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-sky-400 px-2 py-1.5 text-xs font-medium text-sky-400 hover:bg-panel-2 disabled:opacity-40"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-steel px-2 py-1.5 text-xs font-medium text-steel hover:bg-panel-2 disabled:opacity-40"
                       >
                         <Icon name="video" className="h-3.5 w-3.5" />
                         {videoIsPlaying
@@ -1873,7 +1873,7 @@ export default function LiveMode() {
                           step={0.05}
                           value={videoVolume}
                           onChange={(e) => setVideoVolume(Number(e.target.value))}
-                          className="flex-1 accent-sky-400"
+                          className="flex-1 accent-steel"
                         />
                       </label>
                     )}
@@ -1980,7 +1980,7 @@ function VideoProgress({
         value={Math.min(current, duration || 1)}
         disabled={!status || !duration}
         onChange={(e) => onSeek(Number(e.target.value))}
-        className="w-full accent-sky-400 disabled:opacity-40"
+        className="w-full accent-steel disabled:opacity-40"
       />
       <div className="flex justify-between font-mono text-[10px] text-muted">
         <span>{formatClock(current)}</span>

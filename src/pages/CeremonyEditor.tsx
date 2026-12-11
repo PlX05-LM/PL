@@ -529,7 +529,7 @@ export default function CeremonyEditor() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-8 py-8 pb-24">
+    <div className="mx-auto max-w-4xl px-5 py-8 pb-24 md:px-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <BackButton fallback="/conception" />
         <div className="flex items-center gap-3">
@@ -926,7 +926,7 @@ export default function CeremonyEditor() {
                             ? 'Importez d’abord des photos dans la section Diaporama photo'
                             : 'Choisir la photo de cette étape'
                         }
-                        className="flex items-center gap-2 rounded-md border border-line px-2 py-1 text-xs text-muted hover:border-sky-400 hover:text-fg disabled:opacity-40"
+                        className="flex items-center gap-2 rounded-md border border-line px-2 py-1 text-xs text-muted hover:border-steel hover:text-fg disabled:opacity-40"
                       >
                         {(() => {
                           const p = photos.find((ph) => ph.id === seg.fixedPhotoId)
@@ -1274,7 +1274,7 @@ export default function CeremonyEditor() {
                       <button
                         onClick={() => togglePhoto(p.id)}
                         className={`relative aspect-square w-full overflow-hidden rounded-md border-2 ${
-                          isFixed ? 'border-sky-400' : selected ? 'border-gold' : 'border-transparent'
+                          isFixed ? 'border-steel' : selected ? 'border-gold' : 'border-transparent'
                         }`}
                       >
                         <PhotoThumb blob={p.blob} />
@@ -1285,7 +1285,7 @@ export default function CeremonyEditor() {
                         )}
                         {isFixed && (
                           <span
-                            className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-ink"
+                            className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-steel text-ink"
                             title="Photo fixe de cette cérémonie"
                           >
                             <Icon name="pin" className="h-3 w-3" />
@@ -1318,7 +1318,7 @@ export default function CeremonyEditor() {
                       <button
                         onClick={() => toggleFixedPhoto(p.id)}
                         className={`absolute bottom-1 right-1 hidden rounded-full bg-ink/80 p-1 group-focus-within:block group-hover:block pointer-coarse:block pointer-coarse:p-2 ${
-                          isFixed ? 'text-sky-400' : 'text-muted hover:text-fg'
+                          isFixed ? 'text-steel' : 'text-muted hover:text-fg'
                         }`}
                         title={isFixed ? 'Retirer comme photo fixe' : 'Définir comme photo fixe'}
                       >
@@ -1498,7 +1498,7 @@ function FixedPhotoPickerModal({
               key={p.id}
               onClick={() => onPick(p.id)}
               className={`aspect-square overflow-hidden rounded-md border-2 ${
-                p.id === selectedId ? 'border-sky-400' : 'border-transparent hover:border-line'
+                p.id === selectedId ? 'border-steel' : 'border-transparent hover:border-line'
               }`}
             >
               <PhotoThumb blob={p.blob} />

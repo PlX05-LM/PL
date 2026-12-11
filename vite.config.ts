@@ -112,7 +112,7 @@ export default defineConfig({
       workbox: {
         // Les musiques/photos vivent dans IndexedDB, jamais dans le cache du service worker —
         // seule la coquille de l'application (JS/CSS/HTML/icônes) est mise en cache ici.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest,woff2}'],
         // Les ressources de pdf.js ne sont pas préchargées (elles servent rarement) :
         // gardées en cache dès leur premier usage, pour les imports suivants hors-ligne.
         globIgnores: ['pdfjs/**'],

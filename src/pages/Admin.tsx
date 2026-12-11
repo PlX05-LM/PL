@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Wordmark } from '../components/AppShell'
 import { Link } from 'react-router-dom'
 import { serviceEndpoint } from '../lib/serviceAuth'
 
@@ -186,11 +187,11 @@ export default function Admin() {
   )
 
   return (
-    <div className="min-h-screen bg-ink px-4 py-8 text-fg">
+    <div className="min-h-dvh px-5 py-8 text-fg">
       <div className="mx-auto max-w-xl">
         <div className="flex items-center justify-between">
-          <Link to="/" className="font-display text-xl text-gold">
-            Céréo
+          <Link to="/">
+            <Wordmark />
           </Link>
           {password && (
             <button onClick={logout} className="text-sm text-muted hover:text-fg">
@@ -198,7 +199,7 @@ export default function Admin() {
             </button>
           )}
         </div>
-        <h1 className="mt-6 font-display text-3xl">Administration</h1>
+        <h1 className="mt-8 font-display text-5xl">Administration</h1>
 
         {error && <p className="mt-4 rounded-lg border border-danger px-3 py-2 text-sm text-danger">{error}</p>}
 

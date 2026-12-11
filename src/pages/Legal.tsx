@@ -1,3 +1,4 @@
+import { Wordmark } from '../components/AppShell'
 import { Link, useParams } from 'react-router-dom'
 import { editor } from '../legal/editor'
 import { legalTexts } from '../legal/texts'
@@ -9,10 +10,10 @@ export default function Legal() {
   const text = legalTexts[page]
 
   return (
-    <div className="min-h-screen bg-ink px-4 py-10 text-fg">
+    <div className="min-h-dvh px-5 py-10 text-fg">
       <article className="mx-auto max-w-2xl">
-        <Link to="/" className="font-display text-xl text-gold">
-          {editor.product}
+        <Link to="/">
+          <Wordmark />
         </Link>
         {editor.draft && (
           <p className="mt-4 rounded-md border border-gold-dim/60 bg-panel px-3 py-2 text-xs text-muted">
@@ -23,7 +24,7 @@ export default function Legal() {
           <p className="mt-8 text-muted">Page introuvable.</p>
         ) : (
           <>
-            <h1 className="mt-6 font-display text-3xl leading-tight">{text.title}</h1>
+            <h1 className="mt-8 font-display text-4xl leading-tight">{text.title}</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted">{text.intro}</p>
             {text.sections.map((s) => (
               <section key={s.title} className="mt-8">

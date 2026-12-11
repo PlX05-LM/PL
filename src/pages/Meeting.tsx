@@ -134,7 +134,7 @@ export default function Meeting() {
 
       <div className="grid flex-1 grid-cols-1 gap-6 p-6 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
         <nav aria-label="Trame de l'entretien" className="space-y-1">
-          <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">Trame de l'entretien</p>
+          <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Trame de l'entretien</p>
           {meetingSections.map((s, i) => {
             const active = i === sectionIdx
             const status = sectionStatus(draft, s)
@@ -219,7 +219,7 @@ export default function Meeting() {
         <aside className="space-y-4">
           <section className="rounded-lg border border-line bg-panel p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Avancement</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Avancement</h2>
               <span className="text-sm font-semibold text-gold">{progress} %</span>
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-panel-2">
@@ -228,7 +228,7 @@ export default function Meeting() {
           </section>
 
           <section className="rounded-lg border border-line bg-panel p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
               {hasSegments ? 'Déroulé' : 'Déroulé en construction'}
             </h2>
             <p className="mt-1 text-xs text-muted">
@@ -249,7 +249,7 @@ export default function Meeting() {
           {!hasSegments && (
             <section className="rounded-lg border border-line bg-panel p-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Éloge en construction</h2>
+                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Éloge en construction</h2>
                 <span className="text-xs text-muted">≈ {eulogyMinutes} min</span>
               </div>
               <p className="mt-1 text-xs text-muted">
@@ -283,7 +283,7 @@ export default function Meeting() {
           <FamilyInvitePanel ceremony={draft} onChange={applyCeremony} />
 
           <section className="rounded-lg border border-line bg-panel p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Avant de partir</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Avant de partir</h2>
             <p className="mt-2 text-xs leading-relaxed text-muted">
               Relisez le résumé avec la famille et faites épeler les prénoms. La validation rédige tous les textes
               du déroulé et ouvre la conception.
