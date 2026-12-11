@@ -44,11 +44,11 @@ Tout se fait depuis le navigateur, en trois sites web :
    | `CLOUDFLARE_API_TOKEN` | le jeton Cloudflare |
    | `CLOUDFLARE_ACCOUNT_ID` | l'Account ID Cloudflare |
    | `ANTHROPIC_API_KEY` | la clé API Anthropic (`sk-ant-…`) |
-   | `APP_TOKEN` | un mot de passe long que vous inventez (le même sera saisi dans Céréo) |
+   | `ADMIN_PASSWORD` | le mot de passe de votre console administrateur (au moins 10 caractères, à ne communiquer à personne) |
 
-Puis *Actions* → **Déploiement du service IA** → *Run workflow*. Le résumé de l'exécution
-affiche l'adresse du service : collez-la dans Céréo → *Paramètres* → génération de texte
-par IA, avec le même `APP_TOKEN`. Le service se redéploie ensuite tout seul à chaque
+Puis *Actions* → **Déploiement du service IA** → *Run workflow*. Rien à saisir dans
+Céréo : chaque poste accède au service avec sa licence, créée depuis la console
+administrateur (`#/admin`). Le service se redéploie ensuite tout seul à chaque
 modification du dossier `worker/` sur `main`.
 
 ## Déploiement en ligne de commande (alternative)
@@ -75,12 +75,9 @@ Collez l'`id` renvoyé dans `wrangler.toml`, à la place de
 # Clé API Anthropic (jamais écrite dans un fichier du dépôt)
 npx wrangler secret put ANTHROPIC_API_KEY
 
-# Jeton d'application : une chaîne que VOUS choisissez, longue et aléatoire
-# (ex. générée avec `openssl rand -hex 32`). Le même jeton doit être collé
-# dans les Paramètres de l'application Céréo sur chaque poste — c'est ce
-# qui empêche n'importe qui de découvrir l'URL du service et de l'utiliser
-# à vos frais.
-npx wrangler secret put APP_TOKEN
+# Mot de passe de la console administrateur (création des licences) :
+# au moins 10 caractères, à garder pour vous.
+npx wrangler secret put ADMIN_PASSWORD
 
 # Déploiement
 npm run deploy
@@ -115,20 +112,14 @@ réel, passez à Workers Paid (stockage inclus puis 0,50 $/Go/mois).
 ## Protection contre les abus
 
 - **Accès par licence** : chaque poste envoie sa clé d'activation, dont le
-  service vérifie la signature (clé publique dans `src/license.ts`). Une clé
+  service vérifie la signature avec sa propre clé (`src/signingKey.ts`). Une clé
   bricolée, modifiée ou expirée est refusée avant d'atteindre l'API Anthropic.
 - **Quota par licence** : `LICENSE_MONTHLY_AI_LIMIT` rédactions par mois et par
   poste (150 par défaut) ; les échecs ne sont pas décomptés.
-- **Suspendre une licence** (impayé, clé diffusée) avec son identifiant, affiché
-  à la génération de la clé :
-
-  ```bash
-  npx wrangler kv key put --binding RATE_LIMIT "lic-revoked:<identifiant>" 1 --remote
-  ```
-
-  Pour la rétablir : `npx wrangler kv key delete --binding RATE_LIMIT "lic-revoked:<identifiant>" --remote`.
-- **Jeton d'application** (`APP_TOKEN`) : accès de l'éditeur (service personnel,
-  compatibilité avec les anciennes installations).
+- **Suspendre une licence** (impayé, clé diffusée) : depuis la console
+  administrateur de Céréo (`#/admin`), bouton « Suspendre ».
+- **Console administrateur** : protégée par le secret `ADMIN_PASSWORD` ; fermée
+  tant qu'il n'est pas défini.
 - **Limites globales** : `RATE_LIMIT_PER_HOUR` par adresse IP (30 par défaut) et
   `DAILY_AI_LIMIT` toutes licences confondues (2000 par jour par défaut), filet de
   sécurité de la facture.
@@ -152,7 +143,7 @@ Crée un fichier `.dev.vars` (jamais commité, voir `.gitignore`) avec :
 
 ```
 ANTHROPIC_API_KEY=sk-ant-...
-APP_TOKEN=un-jeton-de-test
+ADMIN_PASSWORD=un-mot-de-passe-de-test
 ```
 
 ## Mettre à jour le service après une modification

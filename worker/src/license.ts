@@ -1,3 +1,5 @@
+import { verifyKey } from './signingKey'
+
 /**
  * Accès au service par la licence de l'agence : chaque poste Céréo envoie sa clé
  * d'activation (signée par l'éditeur), le service vérifie la signature avec la clé
@@ -5,13 +7,12 @@
  * de rédactions, peut être coupée à distance (révocation) et cesse de fonctionner à la
  * date de fin d'abonnement inscrite dans la clé.
  *
- *   Couper une licence :  npx wrangler kv key put --binding RATE_LIMIT "lic-revoked:<id>" 1 --remote
+ * Les licences se créent, se suspendent et se rétablissent depuis la console
+ * administrateur de Céréo (#/admin), voir admin.ts.
  */
 
 export interface LicenseEnv {
   RATE_LIMIT: KVNamespace
-  /** Clé publique (JWK, JSON) ; par défaut celle de l'éditeur, ci-dessous. */
-  LICENSE_PUBLIC_KEY?: string
   /** Rédactions par IA par mois et par poste de la licence. Optionnel, défaut 150. */
   LICENSE_MONTHLY_AI_LIMIT?: string
 }
@@ -23,29 +24,7 @@ export interface LicenseInfo {
   expiresAt?: number
 }
 
-/** Clé publique de l'éditeur : la même que dans l'application (src/lib/licensing/publicKey.ts). */
-const DEFAULT_PUBLIC_KEY: JsonWebKey = {
-  "key_ops": [
-    "verify"
-  ],
-  "ext": true,
-  "kty": "EC",
-  "x": "PrLnxM7nGXRPs3WpC5AOD6fMH-JaMJ0NmEWMmTaF5RM",
-  "y": "6rLyGTiz8--pXtbSoGYFfjuKrXbmGMWl85vHpEVGeBo",
-  "crv": "P-256"
-}
-
 const MAX_TOKEN_LENGTH = 2000
-let cached: { source: string; key: CryptoKey } | null = null
-
-async function publicKey(env: LicenseEnv): Promise<CryptoKey> {
-  const source = env.LICENSE_PUBLIC_KEY?.trim() || ''
-  if (cached && cached.source === source) return cached.key
-  const jwk = source ? (JSON.parse(source) as JsonWebKey) : DEFAULT_PUBLIC_KEY
-  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
-  cached = { source, key }
-  return key
-}
 
 function fromB64url(text: string): Uint8Array {
   const b64 = text.replace(/-/g, '+').replace(/_/g, '/')
@@ -57,13 +36,13 @@ function fromB64url(text: string): Uint8Array {
 export async function verifyLicense(raw: string | null, env: LicenseEnv): Promise<LicenseInfo | null> {
   if (!raw || raw.length > MAX_TOKEN_LENGTH) return null
   try {
-    const token = raw.trim().replace(/^CERE(?:O|MA)-/, '')
+    const token = raw.trim().replace(/^CEREO-/, '')
     const [payloadB64, sigB64] = token.split('.')
     if (!payloadB64 || !sigB64) return null
     const payloadBytes = fromB64url(payloadB64)
     const ok = await crypto.subtle.verify(
       { name: 'ECDSA', hash: 'SHA-256' },
-      await publicKey(env),
+      await verifyKey(env),
       fromB64url(sigB64) as BufferSource,
       payloadBytes as BufferSource,
     )

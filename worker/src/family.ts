@@ -10,12 +10,11 @@
  *   DELETE /family/<id>   (jeton d'application) ferme l'accès avant l'expiration
  */
 
-import { readTextCapped, sameSecret } from './secret'
+import { readTextCapped } from './secret'
 import { deleteAllFamilyMedia } from './familyMedia'
 import { verifyLicense, type LicenseEnv } from './license'
 
 interface FamilyEnv extends LicenseEnv {
-  APP_TOKEN: string
   RATE_LIMIT: KVNamespace
 }
 
@@ -72,9 +71,9 @@ export async function familyExpiry(env: FamilyEnv, id: string): Promise<number |
 
 export async function handleFamily(request: Request, env: FamilyEnv, id: string, json: Json): Promise<Response> {
   if (!ID_PATTERN.test(id)) return json({ error: 'Lien invalide.' }, 404)
+  // Créer ou fermer un espace : réservé aux postes munis d'une licence valide.
   const hasAppToken =
-    (await sameSecret(request.headers.get('X-App-Token'), env.APP_TOKEN)) ||
-    (request.method !== 'GET' && request.method !== 'PUT' && (await verifyLicense(request.headers.get('X-Licence'), env)) !== null)
+    request.method !== 'GET' && request.method !== 'PUT' && (await verifyLicense(request.headers.get('X-Licence'), env)) !== null
   const existing = await env.RATE_LIMIT.get<FamilyRecord>(key(id), 'json')
   const alive = existing && existing.expiresAt > Date.now() ? existing : null
 

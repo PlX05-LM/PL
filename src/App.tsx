@@ -15,6 +15,7 @@ import Projector from './pages/Projector'
 import Backup from './pages/Backup'
 import Settings from './pages/Settings'
 import Legal from './pages/Legal'
+import Admin from './pages/Admin'
 import PwaUpdatePrompt from './components/PwaUpdatePrompt'
 import { attachOrphanPhotos, migrateMediaOwnership, removeNaturePhotoLibrary } from './lib/mediaOwnershipMigration'
 
@@ -32,6 +33,8 @@ export default function App() {
         <Route path="/famille/:id/:key" element={<FamilyForm />} />
         {/* Textes juridiques : publics, lisibles par les familles et les prospects. */}
         <Route path="/legal/:page" element={<Legal />} />
+        {/* Console administrateur de l'éditeur : protégée par son mot de passe, côté service. */}
+        <Route path="/admin" element={<Admin />} />
         <Route
           path="*"
           element={

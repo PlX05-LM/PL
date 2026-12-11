@@ -12,26 +12,17 @@ export function setServiceLicence(token: string | null) {
   licenceToken = token
 }
 
-/** Adresse du service : celle des Paramètres avancés, sinon celle de la version publiée. */
+/** Adresse du service : celle de la version publiée (réglage de développement à défaut). */
 export function serviceEndpoint(settings: AppSettings = loadAppSettings()): string {
-  const custom = settings.aiEndpointUrl.trim()
   const builtIn = (import.meta.env.VITE_SERVICE_URL ?? '').trim()
-  return (custom || builtIn).replace(/\/+$/, '')
+  return (builtIn || settings.aiEndpointUrl.trim()).replace(/\/+$/, '')
 }
 
-/** En-têtes d'accès, ou null si ce poste n'a aucun moyen de s'identifier. */
-export function serviceHeaders(settings: AppSettings = loadAppSettings()): Record<string, string> | null {
-  const token = settings.aiAppToken.trim()
-  if (token) return { 'X-App-Token': token }
-  if (licenceToken) return { 'X-Licence': licenceToken }
-  return null
+/** En-têtes d'accès : la licence de ce poste, ou null s'il n'en a pas. */
+export function serviceHeaders(): Record<string, string> | null {
+  return licenceToken ? { 'X-Licence': licenceToken } : null
 }
 
 export function isServiceConfigured(settings: AppSettings = loadAppSettings()): boolean {
-  return Boolean(serviceEndpoint(settings) && serviceHeaders(settings))
-}
-
-/** Le service est fourni avec la licence (aucun réglage manuel en cours). */
-export function usesBuiltInService(settings: AppSettings = loadAppSettings()): boolean {
-  return !settings.aiEndpointUrl.trim() && !settings.aiAppToken.trim() && Boolean(import.meta.env.VITE_SERVICE_URL)
+  return Boolean(serviceEndpoint(settings) && serviceHeaders())
 }

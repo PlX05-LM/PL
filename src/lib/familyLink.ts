@@ -242,7 +242,7 @@ export const inviteDurations = [3, 7, 14] as const
 export async function createInvite(c: Ceremony, days: number): Promise<FamilyInvite> {
   const settings = loadAppSettings()
   const endpoint = serviceEndpoint(settings)
-  const auth = serviceHeaders(settings)
+  const auth = serviceHeaders()
   if (!endpoint || !auth) {
     throw new FamilyLinkError(
       'Le lien famille passe par le service en ligne de Céréo, indisponible sur ce poste : vérifiez la licence dans Paramètres.',

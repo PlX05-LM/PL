@@ -48,7 +48,7 @@ async function callWorker(path: string, body: unknown): Promise<string> {
   try {
     response = await fetch(`${endpoint}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...serviceHeaders(settings) },
+      headers: { 'Content-Type': 'application/json', ...serviceHeaders() },
       body: JSON.stringify(body),
       signal: controller.signal,
     })
