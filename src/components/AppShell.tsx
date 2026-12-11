@@ -64,11 +64,6 @@ export default function AppShell() {
     return () => clearInterval(timer)
   }, [])
 
-  // Sur téléphone, le menu se referme dès qu'on change de page.
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
-
   return (
     <div className="flex h-dvh w-screen overflow-hidden text-fg">
       {/* Barre du haut, téléphone et petite tablette */}
@@ -118,6 +113,7 @@ export default function AppShell() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
+                    onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
                       `group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm ${
                         isActive ? 'bg-gold-soft font-medium text-fg' : 'text-muted hover:bg-panel-2 hover:text-fg'
