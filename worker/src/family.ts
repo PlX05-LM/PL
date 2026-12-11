@@ -72,8 +72,9 @@ export async function familyExpiry(env: FamilyEnv, id: string): Promise<number |
 export async function handleFamily(request: Request, env: FamilyEnv, id: string, json: Json): Promise<Response> {
   if (!ID_PATTERN.test(id)) return json({ error: 'Lien invalide.' }, 404)
   // Créer ou fermer un espace : réservé aux postes munis d'une licence valide.
-  const hasAppToken =
-    request.method !== 'GET' && request.method !== 'PUT' && (await verifyLicense(request.headers.get('X-Licence'), env)) !== null
+  const licence =
+    request.method !== 'GET' && request.method !== 'PUT' ? await verifyLicense(request.headers.get('X-Licence'), env) : null
+  const hasAppToken = licence !== null
   const existing = await env.RATE_LIMIT.get<FamilyRecord>(key(id), 'json')
   const alive = existing && existing.expiresAt > Date.now() ? existing : null
 
@@ -81,6 +82,12 @@ export async function handleFamily(request: Request, env: FamilyEnv, id: string,
     case 'POST': {
       if (!hasAppToken) return json({ error: 'Accès refusé : licence non reconnue, expirée ou suspendue.' }, 401)
       if (existing) return json({ error: 'Ce lien existe déjà.' }, 409)
+      // Au plus 30 nouveaux liens famille par jour et par licence : une clé diffusée ne
+      // peut pas remplir l'espace de stockage du service.
+      const dayKey = `fam-day:${licence!.id}:${new Date().toISOString().slice(0, 10)}`
+      const createdToday = Number((await env.RATE_LIMIT.get(dayKey)) ?? '0')
+      if (createdToday >= 30) return json({ error: "Limite de 30 liens famille par jour atteinte pour cette licence." }, 429)
+      await env.RATE_LIMIT.put(dayKey, String(createdToday + 1), { expirationTtl: 90_000 })
       const body = await readBody(request, json)
       if (body instanceof Response) return body
       const days = Math.min(MAX_TTL_DAYS, Math.max(1, Number(body.ttlDays) || 7))

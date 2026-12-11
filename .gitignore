@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Clé privée de signature des licences (scripts/generate-license-key.mjs) —
+# Ancienne clé privée de signature des licences (avant la console administrateur) —
 # NE JAMAIS committer : elle permet de fabriquer des clés d'activation valides.
 license-private-key.json
 

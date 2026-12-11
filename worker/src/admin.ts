@@ -31,6 +31,7 @@ type Json = (data: unknown, status: number) => Response
 
 const INDEX_KEY = 'lic-index'
 const MAX_FAILURES_PER_HOUR = 10
+const MAX_GLOBAL_FAILURES_PER_HOUR = 50
 
 const b64url = (bytes: Uint8Array) => {
   let bin = ''
@@ -45,11 +46,20 @@ export async function handlePublicKey(env: AdminEnv, json: Json): Promise<Respon
 async function authorized(request: Request, env: AdminEnv): Promise<'ok' | 'closed' | 'locked' | 'denied'> {
   if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 10) return 'closed'
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
-  const failKey = `adm-fail:${ip}:${Math.floor(Date.now() / 3_600_000)}`
-  const failures = Number((await env.RATE_LIMIT.get(failKey)) ?? '0')
-  if (failures >= MAX_FAILURES_PER_HOUR) return 'locked'
+  const hour = Math.floor(Date.now() / 3_600_000)
+  const failKey = `adm-fail:${ip}:${hour}`
+  // Attaque répartie sur de nombreuses adresses : au-delà de 50 échecs par heure, toutes
+  // adresses confondues, la console se ferme pour l'heure.
+  const globalKey = `adm-fail-all:${hour}`
+  const [failures, allFailures] = (await Promise.all([env.RATE_LIMIT.get(failKey), env.RATE_LIMIT.get(globalKey)])).map((v) =>
+    Number(v ?? '0'),
+  )
+  if (failures >= MAX_FAILURES_PER_HOUR || allFailures >= MAX_GLOBAL_FAILURES_PER_HOUR) return 'locked'
   if (await sameSecret(request.headers.get('X-Admin-Password'), env.ADMIN_PASSWORD)) return 'ok'
-  await env.RATE_LIMIT.put(failKey, String(failures + 1), { expirationTtl: 3700 })
+  await Promise.all([
+    env.RATE_LIMIT.put(failKey, String(failures + 1), { expirationTtl: 3700 }),
+    env.RATE_LIMIT.put(globalKey, String(allFailures + 1), { expirationTtl: 3700 }),
+  ])
   return 'denied'
 }
 
@@ -109,11 +119,14 @@ export async function handleAdmin(request: Request, env: AdminEnv, path: string,
     const text = await readTextCapped(request, 4096)
     let body: { customer?: unknown; seats?: unknown; months?: unknown } = {}
     try {
-      body = JSON.parse(text ?? '')
+      const parsed: unknown = JSON.parse(text ?? '')
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('forme')
+      body = parsed as typeof body
     } catch {
       return json({ error: 'Demande illisible.' }, 400)
     }
-    const customer = typeof body.customer === 'string' ? body.customer.trim().slice(0, 120) : ''
+    const customer =
+      typeof body.customer === 'string' ? body.customer.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120) : ''
     const seats = Number(body.seats)
     const months = body.months === null || body.months === undefined ? null : Number(body.months)
     if (!customer) return json({ error: "Indiquez le nom de l'agence." }, 400)

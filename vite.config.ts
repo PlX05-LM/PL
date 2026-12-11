@@ -12,11 +12,18 @@ import path from 'node:path'
  * les appels réseau ne partent qu'en HTTPS (service en ligne, moteur vidéo vérifié) ;
  * aucun plugin, aucune page étrangère intégrée.
  */
+/** Seuls hôtes joignables : le service de Céréo (fixé à la publication) et le moteur vidéo. */
+const SERVICE_ORIGINS = (process.env.VITE_SERVICE_ORIGINS ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean)
+const CONNECT_SRC = ["'self'", 'blob:', 'data:', 'https://cdn.jsdelivr.net', ...(SERVICE_ORIGINS.length ? SERVICE_ORIGINS : ['https:'])]
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
   "worker-src 'self' blob:",
-  "connect-src 'self' https: blob: data:",
+  `connect-src ${CONNECT_SRC.join(' ')}`,
   "img-src 'self' blob: data:",
   "media-src 'self' blob: data:",
   "style-src 'self' 'unsafe-inline'",
