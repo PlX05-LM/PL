@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { familyExpiry, handleFamily } from './family'
 import { handleFamilyMedia } from './familyMedia'
-import { readTextCapped, sameSecret } from './secret'
+import { readTextCapped } from './secret'
+import { handleAdmin, handlePublicKey, type AdminEnv } from './admin'
 import { refundLicenseQuota, takeLicenseQuota, verifyLicense, type LicenseEnv, type LicenseInfo } from './license'
 
-export interface Env extends LicenseEnv {
+export interface Env extends LicenseEnv, AdminEnv {
   ANTHROPIC_API_KEY: string
-  APP_TOKEN: string
   RATE_LIMIT: KVNamespace
   /** Liste d'origines autorisées séparées par des virgules (CORS). Optionnel. */
   ALLOWED_ORIGINS?: string
@@ -42,7 +42,7 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-Licence',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Licence, X-Admin-Password',
     Vary: 'Origin',
   }
 }
@@ -247,6 +247,24 @@ export default {
 
     const url = new URL(request.url)
 
+    // Console administrateur et clé publique des licences.
+    if (url.pathname === '/licence-public-key' && request.method === 'GET') {
+      try {
+        return await handlePublicKey(env, (data, status) => json(data, status, headers))
+      } catch (err) {
+        console.error('public-key', err)
+        return json({ error: 'Le service est momentanément indisponible.' }, 503, headers)
+      }
+    }
+    if (url.pathname.startsWith('/admin/')) {
+      try {
+        return await handleAdmin(request, env, url.pathname, (data, status) => json(data, status, headers))
+      } catch (err) {
+        console.error('admin', err)
+        return json({ error: 'Le service est momentanément indisponible.' }, 503, headers)
+      }
+    }
+
     // Lien famille : accessible sans jeton d'application (le lien lui-même fait office
     // d'accès), sauf pour créer ou fermer un espace — voir family.ts.
     // Fichiers déposés par la famille : même règle d'accès que l'espace, et seulement
@@ -278,14 +296,10 @@ export default {
       return json({ error: 'Méthode non autorisée.' }, 405, headers)
     }
 
-    // Accès : la licence de l'agence (cas normal) ou le jeton d'application (installation
-    // personnelle de l'éditeur, compatibilité).
-    let licence: LicenseInfo | null = null
-    if (!(await sameSecret(request.headers.get('X-App-Token'), env.APP_TOKEN))) {
-      licence = await verifyLicense(request.headers.get('X-Licence'), env)
-      if (!licence) {
-        return json({ error: 'Licence non reconnue, expirée ou suspendue : contactez votre fournisseur Céréo.' }, 401, headers)
-      }
+    // Accès : uniquement par la licence de l'agence, créée depuis la console administrateur.
+    const licence: LicenseInfo | null = await verifyLicense(request.headers.get('X-Licence'), env)
+    if (!licence) {
+      return json({ error: 'Licence non reconnue, expirée ou suspendue : contactez votre fournisseur Céréo.' }, 401, headers)
     }
 
     // La demande est validée AVANT d'être décomptée : des requêtes invalides ne peuvent pas
@@ -308,18 +322,18 @@ export default {
     if (!allowed) {
       return json({ error: 'Trop de requêtes — réessayez dans quelques minutes.' }, 429, headers)
     }
-    if (licence && !(await takeLicenseQuota(licence, env))) {
+    if (!(await takeLicenseQuota(licence, env))) {
       return json({ error: 'Quota mensuel de rédactions par IA atteint pour cette licence. Le générateur sans IA reste disponible.' }, 429, headers)
     }
 
     try {
       const response = await generate(env, prepared.system, prepared.brief, headers)
-      if (licence && !response.ok) await refundLicenseQuota(licence, env)
+      if (!response.ok) await refundLicenseQuota(licence, env)
       return response
     } catch (err) {
       // Le détail (réponse du fournisseur d'IA) reste dans les journaux du service.
       console.error('generate', err)
-      if (licence) await refundLicenseQuota(licence, env).catch(() => {})
+      await refundLicenseQuota(licence, env).catch(() => {})
       return json({ error: 'La rédaction par IA a échoué. Réessayez dans un instant.' }, 502, headers)
     }
   },

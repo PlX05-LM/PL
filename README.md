@@ -71,32 +71,28 @@ nécessaire : Settings → Pages → Build and deployment → Source → **GitHu
 
 ## Licences, abonnements et service en ligne
 
-L'application est verrouillée par une clé d'activation signée (ECDSA P-256),
-vérifiée dans le navigateur, hors-ligne. Cette même clé ouvre l'accès au service
-en ligne (IA et lien famille) : **rien à régler sur le poste du client**.
+Chaque agence reçoit une clé d'activation signée (ECDSA P-256), vérifiée dans le
+navigateur, hors-ligne. Cette même clé ouvre l'accès au service en ligne (IA et
+lien famille) : **rien à régler sur le poste du client**.
 
-Pour un nouveau client, ou à chaque renouvellement :
+**Console administrateur** : `https://plx05-lm.github.io/PL/#/admin`, protégée par le
+mot de passe du secret GitHub `ADMIN_PASSWORD` (10 caractères minimum, 10 essais
+ratés par heure au plus). On y crée la licence d'une agence (nom, postes, durée de
+1 à 24 mois ou sans fin), on retrouve et envoie sa clé, on la suspend ou on la
+rétablit, et on suit sa consommation d'IA du mois.
 
-```bash
-node scripts/generate-license-key.mjs "Pompes Funèbres Dupont" 3 12
-```
+La clé secrète qui signe les licences est créée par le service lui-même et ne le
+quitte jamais (espace de stockage Cloudflare). La clé publique est récupérée à
+chaque publication de l'application (`deploy-pages.yml`, `VITE_LICENSE_PUBLIC_KEY`).
 
-(nom du client, nombre de postes, puis durée de l'abonnement en mois ; sans
-durée, la clé n'expire jamais). Le script affiche la clé à envoyer, la date de
-fin et l'identifiant de la licence.
-
-- `license-private-key.json`, créée à la racine à la première exécution, n'est
-  **jamais committée** : elle seule fabrique des clés. À garder hors du dépôt.
-- La clé publique est dans `src/lib/licensing/publicKey.ts` et, pour le service,
-  dans `worker/src/license.ts` : les deux doivent rester identiques.
+**Remise à zéro de tous les postes** : changer `RESET_EPOCH` dans
+`src/lib/deviceReset.ts` efface, à leur prochaine ouverture, toutes les données
+Céréo de chaque appareil (licence, comptes, dossiers, médias, réglages).
 
 **Fin d'abonnement** : 15 jours avant, l'accueil prévient. À la date de fin, le
 logiciel se bloque mais propose toujours de télécharger une sauvegarde complète ;
 la nouvelle clé reçue au renouvellement le débloque, dossiers intacts. Le service
 en ligne refuse aussi une clé expirée.
-
-**Suspendre une licence** (impayé, clé diffusée) : voir `worker/README.md`,
-« Protection contre les abus ».
 
 **Quota d'IA** : 150 rédactions par mois et par poste (réglable), décomptées par
 licence ; une rédaction qui échoue n'est pas décomptée. Coût indicatif : moins

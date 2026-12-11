@@ -3,7 +3,7 @@ name: Déploiement du service IA
 # Met en ligne (ou à jour) le service IA de Céréo sur Cloudflare, sans terminal :
 # Actions → « Déploiement du service IA » → Run workflow.
 # Secrets à créer une fois dans Settings → Secrets and variables → Actions :
-#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY, APP_TOKEN
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY, ADMIN_PASSWORD
 # (voir worker/README.md, « Déploiement sans terminal »).
 
 on:
@@ -39,10 +39,13 @@ jobs:
       - name: Vérification des secrets
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
+          if [ ${#ADMIN_PASSWORD} -lt 10 ]; then
+            echo "::warning::Secret ADMIN_PASSWORD absent ou trop court (10 caractères minimum) : la console administrateur restera fermée."
+          fi
           missing=""
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY APP_TOKEN; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY; do
             if [ -z "${!name}" ]; then missing="$missing $name"; fi
           done
           if [ -n "$missing" ]; then
@@ -74,9 +77,9 @@ jobs:
       - name: Secrets du service
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          jq -n --arg k "$ANTHROPIC_API_KEY" --arg t "$APP_TOKEN" '{ANTHROPIC_API_KEY: $k, APP_TOKEN: $t}' > secrets.json
+          jq -n --arg k "$ANTHROPIC_API_KEY" --arg a "$ADMIN_PASSWORD" '{ANTHROPIC_API_KEY: $k} + (if ($a | length) >= 10 then {ADMIN_PASSWORD: $a} else {} end)' > secrets.json
           npx wrangler secret bulk secrets.json
           rm secrets.json
 
@@ -85,4 +88,4 @@ jobs:
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "Adresse du service IA : $url"
           echo "### Service IA en ligne" >> "$GITHUB_STEP_SUMMARY"
-          echo "Adresse à coller dans Céréo → Paramètres → Génération de texte par IA : \`$url\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Adresse du service : \`$url\` — console administrateur : Céréo → #/admin" >> "$GITHUB_STEP_SUMMARY"

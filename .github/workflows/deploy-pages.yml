@@ -27,6 +27,21 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Clé publique des licences, fournie par le service en ligne (qui garde la clé secrète).
+      # Le service peut être en cours de déploiement en même temps : on patiente.
+      - name: Clé publique des licences
+        run: |
+          for i in $(seq 1 30); do
+            jwk=$(curl -fsS https://cereo-ai-proxy.gdrj46b6ps.workers.dev/licence-public-key | jq -c '.jwk' 2>/dev/null || true)
+            if echo "$jwk" | jq -e '.kty == "EC" and .crv == "P-256"' >/dev/null 2>&1; then
+              echo "VITE_LICENSE_PUBLIC_KEY=$jwk" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Service pas encore prêt, nouvel essai dans 20 secondes"
+            sleep 20
+          done
+          echo "::error::Clé publique des licences introuvable auprès du service en ligne."
+          exit 1
       - run: npm run build
         env:
           GITHUB_PAGES: 'true'

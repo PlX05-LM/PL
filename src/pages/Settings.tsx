@@ -3,7 +3,7 @@ import { changePassword, getVerifiedLicense, listAccounts, loadSession, verifyLo
 import type { AccountRecord, LicenseRecord } from '../lib/licensing/types'
 import { loadAppSettings, saveAppSettings, type AppSettings } from '../lib/appSettings'
 import { generateSegmentTextAI } from '../lib/aiGeneration'
-import { isServiceConfigured, usesBuiltInService } from '../lib/serviceAuth'
+import { isServiceConfigured } from '../lib/serviceAuth'
 import LegalLinks from '../components/LegalLinks'
 import BackButton from '../components/BackButton'
 import { UnavailableBadge } from '../components/Unavailable'
@@ -200,7 +200,7 @@ export default function Settings() {
           <h3 className="font-display text-lg text-fg">Service en ligne : IA et lien famille</h3>
           {isServiceConfigured(settings) ? (
             <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gold">
-              {usesBuiltInService(settings) ? 'Inclus avec la licence' : 'Service personnel'}
+              Inclus avec la licence
             </span>
           ) : (
             <UnavailableBadge label="Indisponible" />
@@ -224,32 +224,6 @@ export default function Settings() {
         {aiTestResult === 'error' && (
           <p className="mt-2 text-xs text-danger">✕ {aiTestMessage}</p>
         )}
-        <details className="mt-4 border-t border-line pt-3" open={!usesBuiltInService(settings) && Boolean(settings.aiEndpointUrl || settings.aiAppToken)}>
-          <summary className="cursor-pointer text-xs text-muted hover:text-fg">Réglages avancés : service personnel</summary>
-          <p className="mt-2 mb-3 text-xs text-muted">
-            Seulement pour utiliser votre propre service (voir <code className="text-fg">worker/README.md</code>).
-            Laissez vide pour le service inclus avec la licence.
-          </p>
-          <label className="mb-3 block text-xs text-muted">
-            Adresse du service (URL du worker)
-            <input
-              value={settings.aiEndpointUrl}
-              onChange={(e) => update('aiEndpointUrl', e.target.value)}
-              placeholder="https://cereo-ai-proxy.votre-compte.workers.dev"
-              className={`mt-1 ${inputClass}`}
-            />
-          </label>
-          <label className="block text-xs text-muted">
-            Jeton d'application
-            <input
-              type="password"
-              value={settings.aiAppToken}
-              onChange={(e) => update('aiAppToken', e.target.value)}
-              placeholder="le même jeton que celui défini côté service"
-              className={`mt-1 ${inputClass}`}
-            />
-          </label>
-        </details>
       </section>
 
       <section className="rounded-lg border border-line bg-panel p-5">
